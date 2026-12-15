@@ -37,7 +37,12 @@ with tabs[0]:
  t=view[view.grade==g].copy();t['AI 위험지수(%)']=pd.to_numeric(t.ai_score,errors='coerce')*100;t['지원순위']=pd.to_numeric(t.support_rank);t=t.sort_values('지원순위');st.dataframe(t[['성명','학번','지도교수명','model','AI 위험지수(%)','ai_rank','지원순위','support_reason','설문상태','휴학 유형']],hide_index=True,use_container_width=True)
  if len(t):
   k=st.selectbox('학생 선택',t.student_key,format_func=lambda k:t.loc[t.student_key==k,'성명'].iloc[0]);r=t[t.student_key==k].iloc[0];st.subheader(r['성명']+' · '+r.model);st.caption(r.get('휴학생_점수해석',''))
-  sh={c.replace('SHAP_','').replace('shap_',''):float(r[c])*100 for c in r.index if c.startswith(('SHAP_','shap_')) and r[c]!=''}
+  sh={}
+  for c in r.index:
+   if c == 'shap_status' or not c.startswith(('SHAP_','shap_')): continue
+   v=pd.to_numeric(r[c],errors='coerce')
+   if pd.notna(v) and -float('inf') < v < float('inf'):
+    sh[c.split('_',1)[1]]=float(v)*100
   if sh:st.bar_chart(pd.DataFrame({'SHAP 기여도(%p)':sh}))
   for i in range(1,7):st.write(f'{i}. {r[f"q{i}"]}');st.caption(r[f'q{i}_basis'])
   st.subheader('가상 상담 및 비교과 기록')
